@@ -36,8 +36,7 @@ footer{text-align:center;padding:25px;color:#718096}
 <button onclick="filter('أخبار')">الأخبار</button>
 <button onclick="filter('طقس')">الطقس</button>
 <button onclick="filter('تعليم')">التعليم</button>
-<button onclick="filter('صحة')">الصحة</button>
-<button onclick="filter('تكنولوجيا')">التكنولوجيا</button>
+<button onclick="filter('كرة القدم')">الكورة</button>
 </nav>
 
 <main>
@@ -58,6 +57,29 @@ footer{text-align:center;padding:25px;color:#718096}
 <small>لا يمثل هذا خبرًا حقيقيًا.</small>
 </div>
 </div>
+
+<section class="card" id="collector">
+  <h2>لوحة تجميع المعلومات 🤖</h2>
+  <p>أضف روابط الصفحات العامة التي تريد متابعة محتواها. ستُحفظ الروابط في هذا المتصفح كقائمة مصادر.</p>
+  <p><strong>تنبيه:</strong> إضافة الرابط لا تجلب منشورات فيسبوك تلقائيًا. التجميع الفعلي يحتاج ربطًا بخادم وصلاحيات Meta الرسمية.</p>
+  <div class="search">
+    <input id="sourceUrl" type="url" placeholder="رابط صفحة فيسبوك العامة">
+    <button class="primary" onclick="addSource()">إضافة المصدر</button>
+  </div>
+  <h3>المصادر التي أضفتها</h3>
+  <div id="sourcesList"><small>لم تتم إضافة مصادر بعد.</small></div>
+  <hr style="border:0;border-top:1px solid #e5ebf2;margin:18px 0">
+  <h3>المعلومات المجمعة</h3>
+  <div id="collectedList"><small>لا توجد منشورات مجمعة بعد. ستظهر هنا بعد إعداد الخادم والربط الرسمي.</small></div>
+</section>
+<style>
+#collector .source-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin:8px 0;background:#f4f7fb;border-radius:10px;overflow-wrap:anywhere}
+#collector .source-item a{color:#1764a5;overflow-wrap:anywhere}
+#collector .remove-source{border:0;background:#fee;color:#a22;border-radius:8px;padding:8px}
+#collector .search{flex-wrap:wrap}
+#collector .search input{flex:1 1 220px}
+</style>
+
 </main>
 
 <footer>
@@ -84,6 +106,42 @@ document.documentElement.lang=isArabic?'en':'ar';
 document.documentElement.dir=isArabic?'ltr':'rtl';
 document.getElementById('welcome').innerText=isArabic?'Knowledge at your fingertips':'المعرفة بين إيديك';
 }
+
+function loadSources(){
+  let sources=[];
+  try{sources=JSON.parse(localStorage.getItem('ma3lomtak_sources')||'[]')}catch(e){}
+  const list=document.getElementById('sourcesList');
+  if(!sources.length){list.innerHTML='<small>لم تتم إضافة مصادر بعد.</small>';return;}
+  list.innerHTML='';
+  sources.forEach((url,index)=>{
+    const item=document.createElement('div');
+    item.className='source-item';
+    const link=document.createElement('a');
+    link.href=url; link.target='_blank'; link.rel='noopener noreferrer';
+    link.textContent=url;
+    const remove=document.createElement('button');
+    remove.className='remove-source'; remove.textContent='حذف';
+    remove.onclick=()=>{sources.splice(index,1);localStorage.setItem('ma3lomtak_sources',JSON.stringify(sources));loadSources();};
+    item.append(link,remove);list.appendChild(item);
+  });
+}
+function addSource(){
+  const input=document.getElementById('sourceUrl');
+  let url=input.value.trim();
+  try{
+    const parsed=new URL(url);
+    if(parsed.protocol!=='https:' || !/(^|\.)facebook\.com$/i.test(parsed.hostname)){
+      alert('أدخل رابط صفحة على facebook.com يبدأ بـ https://');return;
+    }
+    let sources=JSON.parse(localStorage.getItem('ma3lomtak_sources')||'[]');
+    if(sources.includes(url)){alert('هذا المصدر مضاف بالفعل.');return;}
+    sources.push(url);
+    localStorage.setItem('ma3lomtak_sources',JSON.stringify(sources));
+    input.value='';loadSources();
+  }catch(e){alert('الرابط غير صحيح.');}
+}
+loadSources();
+
 </script>
 </body>
 </html>
